@@ -11,15 +11,17 @@ from services.auth_service import load_current_user
 from services.seed_service import seed_demo_data
 
 
-def create_app(config_class=Config) -> Flask:
+def create_app(config_class=Config, initialize_db: bool = False) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    # Initialize database & idempotent demo data
-    init_db(app)
-    with app.app_context():
-        db = get_session()
-        seed_demo_data(db)
+    # Configure SQLAlchemy engine/session without racing on DDL or seeding in workers.
+    # Run `python init_db.py` once before starting Gunicorn (handled in Dockerfile CMD).
+    init_db(app, create_tables=initialize_db)
+    if initialize_db:
+        with app.app_context():
+            db = get_session()
+            seed_demo_data(db, lock_dir=app.config["INSTANCE_DIR"])
 
     # Register blueprints
     app.register_blueprint(auth_bp)
@@ -56,7 +58,9 @@ def create_app(config_class=Config) -> Flask:
     return app
 
 
-app = create_app()
+# Gunicorn imports `app:app` — database initialization & seeding run once in init_db.py beforehand.
+app = create_app(initialize_db=False)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    local_app = create_app(initialize_db=True)
+    local_app.run(host="0.0.0.0", port=5000, debug=False)

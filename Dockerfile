@@ -19,4 +19,6 @@ RUN mkdir -p /app/instance /app/uploads
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "60", "app:app"]
+# Initialize database & run idempotent seeding ONCE before Gunicorn workers fork.
+# `exec` promotes Gunicorn to PID 1 for clean signal handling on container stop.
+CMD ["sh", "-c", "mkdir -p \"$INSTANCE_DIR\" \"$UPLOAD_FOLDER\" && python init_db.py && exec gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 --timeout 60 app:app"]

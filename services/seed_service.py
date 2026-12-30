@@ -1,15 +1,120 @@
+from contextlib import contextmanager
 from datetime import timedelta
+from pathlib import Path
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from models import ActivityLog, Assignment, Category, Complaint, User, utcnow
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
 
-def seed_demo_data(db) -> None:
-    """Idempotently populate realistic demo users, categories, complaints, and logs."""
+try:
+    import msvcrt
+except ImportError:  # POSIX
+    msvcrt = None
+
+
+@contextmanager
+def _seed_file_lock(lock_dir: Path | None):
+    """Cross-process lock ensuring only one process seeds SQLite at a time."""
+    if lock_dir is None:
+        yield
+        return
+
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = lock_dir / ".seed.lock"
+    fh = open(lock_path, "a+")
+    locked = False
+    try:
+        if fcntl is not None:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            locked = True
+        elif msvcrt is not None:
+            fh.seek(0)
+            try:
+                msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                locked = True
+            except OSError:
+                pass
+        yield
+    finally:
+        if locked:
+            try:
+                if fcntl is not None:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                elif msvcrt is not None:
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            except OSError:
+                pass
+        fh.close()
+
+
+def _get_or_create_user(db, data: dict) -> User:
+    """Safely fetch an existing user by email or insert without duplicating."""
+    email = data["email"].strip().lower()
+    existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+    if existing:
+        return existing
+
+    payload = {**data, "email": email}
+    try:
+        with db.begin_nested():
+            user = User(**payload)
+            db.add(user)
+            db.flush()
+        return user
+    except IntegrityError:
+        # Another process inserted the same email concurrently; fetch existing row.
+        existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+        if existing:
+            return existing
+        raise
+
+
+def _get_or_create_category(db, name: str, description: str, icon: str) -> Category:
+    """Safely fetch an existing category by name or insert without duplicating."""
+    existing = db.execute(select(Category).where(Category.name == name)).scalar_one_or_none()
+    if existing:
+        return existing
+
+    try:
+        with db.begin_nested():
+            cat = Category(name=name, description=description, icon=icon)
+            db.add(cat)
+            db.flush()
+        return cat
+    except IntegrityError:
+        existing = db.execute(select(Category).where(Category.name == name)).scalar_one_or_none()
+        if existing:
+            return existing
+        raise
+
+
+def seed_demo_data(db, lock_dir: Path | None = None) -> None:
+    """Idempotently and safely populate demo users, categories, complaints, and logs.
+
+    - Never duplicates users, categories, or sample complaints.
+    - Preserves all existing user data and complaint records.
+    - Uses a cross-process file lock and savepoints so concurrent calls cannot crash.
+    """
+    with _seed_file_lock(lock_dir):
+        try:
+            _seed_demo_data_locked(db)
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
+
+def _seed_demo_data_locked(db) -> None:
     now = utcnow()
 
-    # 1. Users (check individually by email so restarts never duplicate)
+    # 1. Users (checked individually by normalized email)
     seed_users = [
         {
             "name": "Aarav Mehta",
@@ -79,14 +184,10 @@ def seed_demo_data(db) -> None:
 
     users_by_email: dict[str, User] = {}
     for item in seed_users:
-        existing = db.execute(select(User).where(User.email == item["email"])).scalar_one_or_none()
-        if not existing:
-            existing = User(**item)
-            db.add(existing)
-            db.flush()
-        users_by_email[item["email"]] = existing
+        user = _get_or_create_user(db, item)
+        users_by_email[user.email] = user
 
-    # 2. Categories (6 realistic campus categories)
+    # 2. Categories (checked individually by name)
     seed_categories = [
         ("Electrical", "Power outlets, lighting fixtures, circuit breakers, fans, and smart boards.", "zap"),
         ("Plumbing", "Leaking taps, washroom drainage, water coolers, and pipe repairs.", "droplets"),
@@ -98,17 +199,15 @@ def seed_demo_data(db) -> None:
 
     cats_by_name: dict[str, Category] = {}
     for name, desc, icon in seed_categories:
-        existing = db.execute(select(Category).where(Category.name == name)).scalar_one_or_none()
-        if not existing:
-            existing = Category(name=name, description=desc, icon=icon)
-            db.add(existing)
-            db.flush()
-        cats_by_name[name] = existing
+        cat = _get_or_create_category(db, name, desc, icon)
+        cats_by_name[cat.name] = cat
 
-    # 3. Complaints (only seed sample dataset if complaints table is empty)
+    # Flush users & categories cleanly before checking complaints
+    db.flush()
+
+    # 3. Complaints (preserve existing records — only seed when complaints table is empty)
     has_complaints = db.execute(select(Complaint.id).limit(1)).first()
     if has_complaints:
-        db.commit()
         return
 
     admin = users_by_email["admin@campus.demo"]
@@ -460,5 +559,3 @@ def seed_demo_data(db) -> None:
                         created_at=resolved_at,
                     )
                 )
-
-    db.commit()
