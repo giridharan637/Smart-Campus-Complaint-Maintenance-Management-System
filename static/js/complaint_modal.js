@@ -3,7 +3,6 @@
    ========================================================== */
 
 (function (C) {
-  let cachedStaff = null;
   let onMutationCallback = null;
 
   C.setComplaintChangeListener = function (fn) {
@@ -17,10 +16,8 @@
   }
 
   async function getStaffList() {
-    if (cachedStaff) return cachedStaff;
     const data = await C.api("/api/admin/staff");
-    cachedStaff = (data.staff || []).filter((s) => s.is_active);
-    return cachedStaff;
+    return (data.staff || []).filter((s) => s.is_active);
   }
 
   function renderStepper(status) {

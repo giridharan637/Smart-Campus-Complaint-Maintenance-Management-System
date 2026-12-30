@@ -7,6 +7,7 @@ from services.auth_service import (
     DEMO_ACCOUNTS,
     ROLE_HOME,
     clear_demo_session,
+    get_active_staff_accounts,
     load_current_user,
     set_demo_session,
 )
@@ -35,21 +36,64 @@ def login_page():
         if u:
             demo_users[role] = u.to_dict()
 
-    return render_template("login.html", demo_users=demo_users, current_user=user)
+    staff_accounts = [s.to_dict() for s in get_active_staff_accounts(db)]
+    if staff_accounts:
+        demo_users["staff"] = staff_accounts[0]
+
+    return render_template(
+        "login.html",
+        demo_users=demo_users,
+        staff_accounts=staff_accounts,
+        current_user=user,
+    )
 
 
 @auth_bp.post("/api/auth/demo-login")
 def demo_login():
     data = request.get_json(silent=True) or {}
     role = (data.get("role") or "").strip().lower()
-    if role not in DEMO_ACCOUNTS:
+    if role not in ("student", "admin", "staff"):
         return jsonify({"error": "Invalid demo role selected."}), 400
 
     db = get_session()
-    email = DEMO_ACCOUNTS[role]
-    user = db.execute(select(User).where(User.email == email, User.is_active.is_(True))).scalar_one_or_none()
-    if not user:
-        return jsonify({"error": f"Demo account {email} is unavailable."}), 404
+    if role == "staff":
+        raw_user_id = data.get("user_id") if data.get("user_id") is not None else data.get("staff_id")
+        raw_email = (data.get("email") or "").strip().lower()
+
+        if raw_user_id is not None and str(raw_user_id).strip() != "":
+            try:
+                staff_id = int(raw_user_id)
+            except (TypeError, ValueError):
+                return jsonify({"error": "Invalid maintenance staff ID."}), 400
+            user = db.execute(
+                select(User).where(
+                    User.id == staff_id,
+                    User.role == "staff",
+                    User.is_active.is_(True),
+                )
+            ).scalar_one_or_none()
+            if not user:
+                return jsonify({"error": "Selected maintenance staff account is unavailable."}), 404
+        elif raw_email:
+            user = db.execute(
+                select(User).where(
+                    User.email == raw_email,
+                    User.role == "staff",
+                    User.is_active.is_(True),
+                )
+            ).scalar_one_or_none()
+            if not user:
+                return jsonify({"error": f"Maintenance staff account {raw_email} is unavailable."}), 404
+        else:
+            staff_accounts = get_active_staff_accounts(db)
+            user = staff_accounts[0] if staff_accounts else None
+            if not user:
+                return jsonify({"error": "No active maintenance staff accounts are available."}), 404
+    else:
+        email = DEMO_ACCOUNTS[role]
+        user = db.execute(select(User).where(User.email == email, User.is_active.is_(True))).scalar_one_or_none()
+        if not user:
+            return jsonify({"error": f"Demo account {email} is unavailable."}), 404
 
     set_demo_session(user)
     return jsonify(

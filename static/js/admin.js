@@ -329,6 +329,12 @@
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("search")) document.getElementById("filter-search").value = urlParams.get("search");
     if (urlParams.get("status")) document.getElementById("filter-status").value = urlParams.get("status");
+    if (urlParams.get("staff_id")) {
+      const targetStaffId = urlParams.get("staff_id");
+      if ([...staffSel.options].some((opt) => opt.value === targetStaffId)) {
+        staffSel.value = targetStaffId;
+      }
+    }
 
     const reload = async (page = 1) => {
       currentPage = page;
@@ -446,6 +452,17 @@
       const staff = data.staff || [];
       staffCache = {};
       staff.forEach((s) => { staffCache[s.id] = s; });
+      if (!staff.length) {
+        grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1;">
+          <div class="empty-state">
+            <div class="empty-icon"><i data-lucide="users"></i></div>
+            <h4>No maintenance staff registered</h4>
+            <p class="mb-0">Add a maintenance staff member to start assigning campus work orders.</p>
+          </div>
+        </div>`;
+        C.refreshIcons();
+        return;
+      }
       grid.innerHTML = staff
         .map(
           (s) => `
@@ -471,17 +488,18 @@
                 <small>Resolved</small><span>${s.resolved_tasks}</span>
               </div>
             </div>
-            <div class="d-flex justify-content-end gap-2 pt-1">
-              <button type="button" class="btn-glass btn-xs" onclick="AdminPortal.openStaffModal(${s.id})">
-                <i data-lucide="pencil" style="width:13px;height:13px;"></i> Edit
-              </button>
-              ${
-                s.email !== "staff@campus.demo"
-                  ? `<button type="button" class="btn-danger-soft btn-xs" data-del-staff="${s.id}">
-                      <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
-                    </button>`
-                  : ""
-              }
+            <div class="d-flex justify-content-between align-items-center gap-2 pt-1">
+              <a href="/admin/complaints?staff_id=${s.id}" class="btn-glass btn-xs">
+                <i data-lucide="clipboard-list" style="width:13px;height:13px;"></i> View Tasks
+              </a>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn-glass btn-xs" onclick="AdminPortal.openStaffModal(${s.id})">
+                  <i data-lucide="pencil" style="width:13px;height:13px;"></i> Edit
+                </button>
+                <button type="button" class="btn-danger-soft btn-xs" data-del-staff="${s.id}">
+                  <i data-lucide="trash-2" style="width:13px;height:13px;"></i>
+                </button>
+              </div>
             </div>
           </div>`
         )
