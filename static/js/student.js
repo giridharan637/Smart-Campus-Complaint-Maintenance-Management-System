@@ -197,11 +197,39 @@
             window.location.href = "/student/complaints";
           }, 600);
         } catch (err) {
-          C.toast(err.message, "error");
-          btn.disabled = false;
-          btn.innerHTML = `<i data-lucide="send" style="width:16px;height:16px;"></i> Submit Complaint`;
-          C.refreshIcons();
-        }
+
+    const warning = document.getElementById("duplicate-warning");
+    const message = document.getElementById("duplicate-message");
+
+    if (err.status === 409 && warning) {
+
+        warning.style.display = "block";
+
+        message.textContent =
+            err.payload.message +
+            " Existing Ticket: " +
+            err.payload.ticket_code;
+
+        warning.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        C.refreshIcons();
+
+    } else {
+        C.toast(err.message, "error");
+    }
+
+    btn.disabled = false;
+
+    btn.innerHTML = `
+        <i data-lucide="send" style="width:16px;height:16px;"></i>
+        Submit Complaint
+    `;
+
+    C.refreshIcons();
+}
       });
     }
   }

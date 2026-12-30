@@ -13,6 +13,32 @@
 <div class="row g-3">
   <div class="col-lg-8">
     <form id="complaint-submit-form" class="glass-panel" enctype="multipart/form-data">
+      <!-- Duplicate Complaint Warning -->
+<div id="duplicate-warning"
+     class="alert alert-warning"
+     style="display:none; border-radius:12px; margin-bottom:20px;">
+
+    <div class="d-flex align-items-start gap-2">
+
+        <i data-lucide="alert-triangle"
+           style="width:22px;height:22px;flex-shrink:0;">
+        </i>
+
+        <div>
+            <strong>Duplicate Complaint Detected!</strong>
+
+            <p id="duplicate-message" class="mb-2 mt-1">
+                A similar complaint already exists.
+            </p>
+
+            <a href="/student/complaints"
+               class="btn btn-sm btn-warning">
+                View My Complaints
+            </a>
+        </div>
+
+    </div>
+</div>
       <div class="row g-3">
         <div class="col-12">
           <label class="form-label-modern" for="cmp-title">Complaint Title *</label>
