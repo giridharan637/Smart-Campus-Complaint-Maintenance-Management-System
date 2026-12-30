@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Access Restricted · Smart Campus Ops{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">{% endblock %}
+{% block body_class %}app-body theme-{{ user.role if user else 'student' }}{% endblock %}
+{% block body %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-4">
+  <div class="glass-panel text-center" style="max-width:460px;padding:38px 30px;">
+    <div class="empty-icon mx-auto mb-3" style="width:68px;height:68px;background:rgba(244,63,94,0.12);color:#E11D48;border-radius:20px;display:flex;align-items:center;justify-content:center;">
+      <i data-lucide="shield-alert" style="width:32px;height:32px;"></i>
+    </div>
+    <h1 style="font-family:var(--font-display);font-size:2.4rem;font-weight:700;margin:0 0 6px;">403</h1>
+    <h2 style="font-size:1.15rem;font-weight:700;margin:0 0 8px;">Access Restricted</h2>
+    <p style="font-size:0.9rem;color:#64748B;margin:0 0 22px;">
+      Your active demo role (<strong>{{ user.role|title if user else 'Guest' }}</strong>) does not have permission to view this page. Backend RBAC protection blocked the request.
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+      {% if user %}
+      <a href="{{ url_for('pages.' + user.role + '_dashboard') }}" class="btn-accent">Go to My Dashboard</a>
+      {% endif %}
+      <a href="{{ url_for('auth.login_page', switch='1') }}" class="btn-glass">Switch Role</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

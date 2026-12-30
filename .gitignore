@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local DB & uploads (keep directories)
+instance/*.db
+instance/*.db-journal
+instance/*.db-wal
+uploads/*
+!uploads/.gitkeep
+!instance/.gitkeep
+
+# Environment / OS
+.env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

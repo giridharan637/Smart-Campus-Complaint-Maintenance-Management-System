@@ -1,0 +1,121 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Submit New Complaint</h1>
+    <p>Provide accurate building and room details so the maintenance team can resolve your issue faster.</p>
+  </div>
+  <a href="{{ url_for('pages.student_complaints') }}" class="btn-glass">
+    <i data-lucide="arrow-left" style="width:15px;height:15px;"></i> Back to My Complaints
+  </a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <form id="complaint-submit-form" class="glass-panel" enctype="multipart/form-data">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label-modern" for="cmp-title">Complaint Title *</label>
+          <input type="text" class="form-control-modern" id="cmp-title" name="title" placeholder="e.g. Flickering ceiling light in Lab 3" minlength="5" maxlength="180" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label-modern" for="cmp-category">Category *</label>
+          <select class="form-select-modern" id="cmp-category" name="category_id" required>
+            <option value="">Loading categories…</option>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label-modern" for="cmp-priority">Priority Level *</label>
+          <select class="form-select-modern" id="cmp-priority" name="priority" required>
+            {% for p in priorities %}
+            <option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-7">
+          <label class="form-label-modern" for="cmp-building">Building *</label>
+          <select class="form-select-modern" id="cmp-building" name="building" required>
+            <option value="">Select building…</option>
+            {% for b in buildings %}
+            <option value="{{ b }}">{{ b }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-5">
+          <label class="form-label-modern" for="cmp-room">Room / Area Number *</label>
+          <input type="text" class="form-control-modern" id="cmp-room" name="room_number" placeholder="e.g. EL-304 or Corridor 2F" maxlength="60" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label-modern" for="cmp-description">Detailed Description *</label>
+          <textarea class="form-control-modern" id="cmp-description" name="description" rows="4" minlength="10" placeholder="Describe the problem, when it started, and any safety concerns…" required></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label-modern">Optional Photo Evidence (PNG, JPG, WEBP, GIF · Max 5 MB)</label>
+          <div class="dropzone" id="image-dropzone">
+            <input type="file" id="cmp-image" name="image" accept=".png,.jpg,.jpeg,.webp,.gif" hidden>
+            <div class="empty-icon mb-2" style="width:44px;height:44px;margin:0 auto;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;">
+              <i data-lucide="image-plus" style="width:20px;height:20px;"></i>
+            </div>
+            <div style="font-size:0.88rem;font-weight:600;">Click to browse or drag &amp; drop an image</div>
+            <div style="font-size:0.76rem;color:#64748B;">Clear photos help technicians bring the right tools on the first visit.</div>
+            <div id="image-preview-wrap" style="display:none;">
+              <img id="image-preview" class="dropzone-preview" alt="Selected preview">
+              <div class="mt-2">
+                <button type="button" class="btn-danger-soft btn-xs" id="clear-image-btn">Remove Image</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+          <a href="{{ url_for('pages.student_dashboard') }}" class="btn-glass">Cancel</a>
+          <button type="submit" class="btn-accent" id="submit-complaint-btn">
+            <i data-lucide="send" style="width:16px;height:16px;"></i> Submit Complaint
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="glass-panel mb-3">
+      <h3 class="panel-title mb-3"><i data-lucide="workflow" style="width:17px;height:17px;color:var(--accent);"></i> How Tracking Works</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot role-student"><i data-lucide="file-plus" style="width:14px;height:14px;"></i></div>
+          <div class="timeline-body"><strong>1. Submitted</strong><p class="timeline-detail">Your ticket receives a unique code and enters the Admin triage queue.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot role-admin"><i data-lucide="user-check" style="width:14px;height:14px;"></i></div>
+          <div class="timeline-body"><strong>2. Assigned</strong><p class="timeline-detail">Campus Operations assigns a specialist technician.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot role-staff"><i data-lucide="wrench" style="width:14px;height:14px;"></i></div>
+          <div class="timeline-body"><strong>3. In Progress</strong><p class="timeline-detail">Technician accepts the task and begins on-site repair.</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background:rgba(34,197,94,0.14);color:#15803D;"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i></div>
+          <div class="timeline-body"><strong>4. Resolved</strong><p class="timeline-detail">You receive the full resolution report in your timeline.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-panel" style="background:linear-gradient(135deg, rgba(91,140,255,0.08), rgba(54,214,231,0.08));">
+      <h3 class="panel-title mb-2" style="font-size:0.95rem;"><i data-lucide="shield" style="width:16px;height:16px;color:var(--accent);"></i> Urgent Safety Hazard?</h3>
+      <p style="font-size:0.82rem;color:#475569;margin:0;line-height:1.5;">
+        Mark sparks, major water leaks, or blocked fire exits as <strong>Critical</strong> priority so they appear at the top of the Admin Command queue immediately.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Demo Access · Smart Campus Ops{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+{% block body_class %}login-body{% endblock %}
+
+{% block body %}
+<div class="login-canvas-wrap">
+  <canvas id="login-3d-canvas"></canvas>
+  <div id="login-css-fallback" class="login-css-fallback">
+    <div class="fallback-ring r1"></div>
+    <div class="fallback-ring r2"></div>
+    <div class="fallback-core"></div>
+  </div>
+</div>
+<div class="login-grid-overlay"></div>
+
+<div class="login-shell">
+  <header class="login-topbar">
+    <div class="brand-lockup">
+      <div class="brand-emblem">
+        <i data-lucide="building-2" style="width:22px;height:22px;"></i>
+      </div>
+      <div>
+        <div class="brand-name">Smart Campus Ops</div>
+        <div class="brand-sub">Complaint &amp; Maintenance Platform</div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% if current_user %}
+      <a href="{{ url_for('pages.' + current_user.role + '_dashboard') }}" class="demo-pill-dark" style="text-decoration:none;">
+        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+        Back to {{ current_user.role|title }} Panel
+      </a>
+      {% endif %}
+      <div class="demo-pill-dark">
+        <span class="pulse-dot"></span>
+        DEMO MODE · NO PASSWORD REQUIRED
+      </div>
+    </div>
+  </header>
+
+  <main class="d-flex flex-column gap-4 my-auto">
+    <section class="login-hero">
+      <div class="hero-kicker">
+        <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+        Interactive Campus Operations Suite
+      </div>
+      <h1>One glassmorphic hub for every campus fix.</h1>
+      <p>
+        Select a presentation role below to explore the full end-to-end complaint lifecycle — from student reporting to admin dispatch and maintenance resolution.
+      </p>
+    </section>
+
+    <section class="role-cards-grid" aria-label="Demo role selection">
+      <!-- STUDENT CARD -->
+      <article class="role-card role-student" data-role-card="student">
+        <div class="role-card-head">
+          <div class="role-icon-box">
+            <i data-lucide="graduation-cap" style="width:24px;height:24px;"></i>
+          </div>
+          <span class="role-tag">Blue · Cyan</span>
+        </div>
+        <div>
+          <h2>Student Portal</h2>
+          <div class="role-email">student@campus.demo</div>
+          <p class="role-desc mt-2">
+            {{ demo_users.student.name if demo_users.student else 'Aarav Mehta' }} · Submit facility complaints, upload photos, and track live resolution milestones.
+          </p>
+        </div>
+        <ul class="role-perks">
+          <li><i data-lucide="check-circle-2"></i><span>Submit complaints with photo proof</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Real-time tracking timeline &amp; alerts</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Isolated personal ticket privacy</span></li>
+        </ul>
+        <button type="button" class="btn-enter-demo" data-enter-role="student">
+          <span>Enter Demo</span>
+          <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+        </button>
+      </article>
+
+      <!-- ADMIN CARD -->
+      <article class="role-card role-admin selected" data-role-card="admin">
+        <div class="role-card-head">
+          <div class="role-icon-box">
+            <i data-lucide="shield-check" style="width:24px;height:24px;"></i>
+          </div>
+          <span class="role-tag">Purple · Blue</span>
+        </div>
+        <div>
+          <h2>Admin Command</h2>
+          <div class="role-email">admin@campus.demo</div>
+          <p class="role-desc mt-2">
+            {{ demo_users.admin.name if demo_users.admin else 'Dr. Kavita Nair' }} · Triage tickets, assign technicians, monitor analytics, and manage campus records.
+          </p>
+        </div>
+        <ul class="role-perks">
+          <li><i data-lucide="check-circle-2"></i><span>Full Chart.js analytics &amp; SLA view</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Assign staff &amp; manage categories</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Internal notes &amp; complete audit log</span></li>
+        </ul>
+        <button type="button" class="btn-enter-demo" data-enter-role="admin">
+          <span>Enter Demo</span>
+          <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+        </button>
+      </article>
+
+      <!-- MAINTENANCE STAFF CARD -->
+      <article class="role-card role-staff" data-role-card="staff">
+        <div class="role-card-head">
+          <div class="role-icon-box">
+            <i data-lucide="wrench" style="width:24px;height:24px;"></i>
+          </div>
+          <span class="role-tag">Teal · Green</span>
+        </div>
+        <div>
+          <h2>Maintenance Staff</h2>
+          <div class="role-email">staff@campus.demo</div>
+          <p class="role-desc mt-2">
+            {{ demo_users.staff.name if demo_users.staff else 'Vikram Singh' }} · Accept assigned work orders, add field notes, and publish resolution reports.
+          </p>
+        </div>
+        <ul class="role-perks">
+          <li><i data-lucide="check-circle-2"></i><span>Priority-ordered assigned task queue</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Accept, start &amp; resolve workflows</span></li>
+          <li><i data-lucide="check-circle-2"></i><span>Personal work history &amp; metrics</span></li>
+        </ul>
+        <button type="button" class="btn-enter-demo" data-enter-role="staff">
+          <span>Enter Demo</span>
+          <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <footer class="login-footer">
+    <span>Presentation-only demo simulation · Role access enforced server-side via Flask sessions.</span>
+    <div class="login-footer-badges">
+      <span><i data-lucide="database" style="width:14px;height:14px;"></i> Persistent SQLite</span>
+      <span><i data-lucide="lock" style="width:14px;height:14px;"></i> RBAC Protected APIs</span>
+      <span><i data-lucide="box" style="width:14px;height:14px;"></i> Docker Ready</span>
+    </div>
+  </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/login3d.js') }}"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cards = document.querySelectorAll("[data-role-card]");
+    cards.forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-enter-role]")) return;
+        cards.forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+      });
+    });
+
+    document.querySelectorAll("[data-enter-role]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const role = btn.getAttribute("data-enter-role");
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<span>Entering ${role} workspace…</span>`;
+        try {
+          const data = await Campus.api("/api/auth/demo-login", {
+            method: "POST",
+            body: { role },
+          });
+          Campus.toast(data.message, "success");
+          window.location.href = data.redirect_url;
+        } catch (err) {
+          Campus.toast(err.message, "error");
+          btn.disabled = false;
+          btn.innerHTML = original;
+          Campus.refreshIcons();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

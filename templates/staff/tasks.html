@@ -1,0 +1,38 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Assigned Tasks</h1>
+    <p>Only complaints assigned to your account appear here. Accept tasks, log progress notes, and mark them resolved. <span class="ticket-code ms-1" id="tasks-count-label">0 tasks</span></p>
+  </div>
+</div>
+
+<div class="glass-panel mb-2">
+  <div class="filter-bar">
+    <input type="text" class="filter-input" id="filter-search" placeholder="Search assigned ticket, building or room…">
+    <select class="filter-select" id="filter-status">
+      <option value="all">All My Tasks</option>
+      <option value="Assigned">Assigned</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Resolved">Resolved</option>
+    </select>
+    <select class="filter-select" id="filter-priority">
+      <option value="all">All Priorities</option>
+      {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" id="filter-sort">
+      <option value="priority">Highest Priority</option>
+      <option value="newest">Newest Assigned</option>
+      <option value="updated">Recently Updated</option>
+    </select>
+  </div>
+</div>
+
+<div class="cards-grid-2" id="staff-tasks-grid">
+  <div class="entity-card"><div class="skeleton my-2"></div></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

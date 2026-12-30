@@ -1,0 +1,53 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Demo Profile</h1>
+    <p>Presentation-only student account active in your current Flask session.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="glass-panel h-100">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="avatar-circle lg">{{ user.name.split()[0][0] }}{{ user.name.split()[-1][0] if user.name.split()|length > 1 else '' }}</div>
+        <div>
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;margin:0;">{{ user.name }}</h2>
+          <div style="font-size:0.84rem;color:#64748B;">{{ user.specialty }}</div>
+          <span class="status-pill status-submitted mt-1">Student Demo Account</span>
+        </div>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        <div class="meta-tile"><small>Demo Email</small><span>{{ user.email }}</span></div>
+        <div class="meta-tile"><small>Department</small><span>{{ user.department }}</span></div>
+        <div class="meta-tile"><small>Contact</small><span>{{ user.phone or 'Not listed' }}</span></div>
+        <div class="meta-tile"><small>Access Scope</small><span>Own complaints only (RBAC enforced)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="glass-panel mb-3">
+      <h3 class="panel-title mb-3">Ticket Summary</h3>
+      <div class="kpi-grid cols-3">
+        <div class="meta-tile text-center py-3"><small>Total Filed</small><span class="kpi-value" id="prof-total" style="font-size:1.7rem;">0</span></div>
+        <div class="meta-tile text-center py-3"><small>Pending</small><span class="kpi-value" id="prof-pending" style="font-size:1.7rem;">0</span></div>
+        <div class="meta-tile text-center py-3"><small>Resolved</small><span class="kpi-value" id="prof-resolved" style="font-size:1.7rem;">0</span></div>
+      </div>
+    </div>
+    <div class="glass-panel">
+      <h3 class="panel-title mb-2">Role Switching</h3>
+      <p style="font-size:0.85rem;color:#64748B;">Testing another perspective in the presentation? Switch instantly to Admin or Maintenance Staff.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn-glass" data-switch-role="admin"><i data-lucide="shield-check" style="width:15px;height:15px;"></i> Switch to Admin</button>
+        <button type="button" class="btn-glass" data-switch-role="staff"><i data-lucide="wrench" style="width:15px;height:15px;"></i> Switch to Maintenance Staff</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

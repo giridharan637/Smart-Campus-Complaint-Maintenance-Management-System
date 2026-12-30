@@ -1,0 +1,107 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>My Complaints</h1>
+    <p>View, filter, edit unreviewed requests, and track live status updates. <span class="ticket-code ms-1" id="complaints-total-label">0 complaints</span></p>
+  </div>
+  <a href="{{ url_for('pages.student_submit') }}" class="btn-accent">
+    <i data-lucide="plus-circle" style="width:16px;height:16px;"></i> New Complaint
+  </a>
+</div>
+
+<div class="glass-panel">
+  <div class="filter-bar mb-3">
+    <input type="text" class="filter-input" id="filter-search" placeholder="Search title, ticket code, building or room…">
+    <select class="filter-select" id="filter-status">
+      <option value="all">All Statuses</option>
+      <option value="pending">Pending (Submitted &amp; Assigned)</option>
+      {% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" id="filter-priority">
+      <option value="all">All Priorities</option>
+      {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" id="filter-category"><option value="all">All Categories</option></select>
+    <select class="filter-select" id="filter-sort">
+      <option value="newest">Newest First</option>
+      <option value="priority">Highest Priority</option>
+      <option value="oldest">Oldest First</option>
+    </select>
+    <button type="button" class="btn-glass btn-xs" id="filter-reset-btn">Reset</button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="campus-table">
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Complaint</th>
+          <th>Location</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Technician</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="student-complaints-body">
+        <tr><td colspan="7"><div class="skeleton my-2"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination-bar" id="pagination-bar"></div>
+</div>
+
+<!-- Edit Student Complaint Modal (Submitted only) -->
+<div id="student-edit-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="glass-modal narrow" style="max-width:560px;">
+    <div class="modal-head">
+      <h3>Edit Complaint</h3>
+      <button type="button" class="icon-btn" style="width:32px;height:32px;" data-close-modal="student-edit-modal">
+        <i data-lucide="x" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+    <form id="student-edit-form" class="modal-body-pad">
+      <input type="hidden" id="edit-cmp-id">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label-modern">Title</label>
+          <input type="text" class="form-control-modern" id="edit-cmp-title" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-modern">Category</label>
+          <select class="form-select-modern" id="edit-cmp-category" required></select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label-modern">Priority</label>
+          <select class="form-select-modern" id="edit-cmp-priority" required>
+            {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label-modern">Building</label>
+          <select class="form-select-modern" id="edit-cmp-building" required>
+            {% for b in buildings %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label-modern">Room Number</label>
+          <input type="text" class="form-control-modern" id="edit-cmp-room" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label-modern">Description</label>
+          <textarea class="form-control-modern" rows="3" id="edit-cmp-description" required></textarea>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-4">
+        <button type="button" class="btn-glass" data-close-modal="student-edit-modal">Cancel</button>
+        <button type="submit" class="btn-accent">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

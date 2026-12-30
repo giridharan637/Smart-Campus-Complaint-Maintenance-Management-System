@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · Smart Campus Ops{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+{% endblock %}
+{% block body_class %}app-body theme-{{ user.role }}{% endblock %}
+{% block body_attrs %}data-role="{{ user.role }}" data-page="{{ active_nav }}"{% endblock %}
+
+{% block body %}
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+<div class="app-shell">
+  <!-- Collapsible Glass Sidebar -->
+  <aside class="sidebar" id="app-sidebar">
+    <div class="sidebar-brand">
+      <a href="{{ url_for('pages.' + user.role + '_dashboard') }}" class="sidebar-brand-link">
+        <div class="brand-icon">
+          <i data-lucide="building-2" style="width:20px;height:20px;"></i>
+        </div>
+        <div class="brand-text">
+          <strong>Smart Campus</strong>
+          <small>Operations OS</small>
+        </div>
+      </a>
+      <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="Collapse sidebar">
+        <i data-lucide="panel-left-close" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-role-chip">
+      <span class="sidebar-role-dot"></span>
+      <div class="sidebar-role-meta">
+        <span class="role-label">{{ 'Administrator' if user.role == 'admin' else 'Maintenance Staff' if user.role == 'staff' else 'Student Portal' }}</span>
+        <span class="role-sub">{{ user.email }}</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Primary navigation">
+      {% if user.role == 'student' %}
+        <div class="nav-section-label">Overview</div>
+        <a href="{{ url_for('pages.student_dashboard') }}" class="nav-item-link {% if active_nav == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i><span class="nav-label-text">Dashboard</span>
+        </a>
+        <a href="{{ url_for('pages.student_submit') }}" class="nav-item-link {% if active_nav == 'submit' %}active{% endif %}">
+          <i data-lucide="plus-circle"></i><span class="nav-label-text">Submit Complaint</span>
+        </a>
+        <a href="{{ url_for('pages.student_complaints') }}" class="nav-item-link {% if active_nav == 'complaints' %}active{% endif %}">
+          <i data-lucide="file-text"></i><span class="nav-label-text">My Complaints</span>
+          <span class="nav-badge" id="nav-open-badge" style="display:none;">0</span>
+        </a>
+        <div class="nav-section-label">Account</div>
+        <a href="{{ url_for('pages.student_notifications') }}" class="nav-item-link {% if active_nav == 'notifications' %}active{% endif %}">
+          <i data-lucide="bell"></i><span class="nav-label-text">Notifications</span>
+        </a>
+        <a href="{{ url_for('pages.student_profile') }}" class="nav-item-link {% if active_nav == 'profile' %}active{% endif %}">
+          <i data-lucide="user-circle"></i><span class="nav-label-text">Demo Profile</span>
+        </a>
+
+      {% elif user.role == 'admin' %}
+        <div class="nav-section-label">Command</div>
+        <a href="{{ url_for('pages.admin_dashboard') }}" class="nav-item-link {% if active_nav == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i><span class="nav-label-text">Command Center</span>
+        </a>
+        <a href="{{ url_for('pages.admin_complaints') }}" class="nav-item-link {% if active_nav == 'complaints' %}active{% endif %}">
+          <i data-lucide="inbox"></i><span class="nav-label-text">All Complaints</span>
+          <span class="nav-badge" id="nav-unassigned-badge" style="display:none;">0</span>
+        </a>
+        <a href="{{ url_for('pages.admin_analytics') }}" class="nav-item-link {% if active_nav == 'analytics' %}active{% endif %}">
+          <i data-lucide="bar-chart-3"></i><span class="nav-label-text">Analytics &amp; SLA</span>
+        </a>
+        <div class="nav-section-label">Directory</div>
+        <a href="{{ url_for('pages.admin_staff') }}" class="nav-item-link {% if active_nav == 'staff' %}active{% endif %}">
+          <i data-lucide="hard-hat"></i><span class="nav-label-text">Maintenance Staff</span>
+        </a>
+        <a href="{{ url_for('pages.admin_categories') }}" class="nav-item-link {% if active_nav == 'categories' %}active{% endif %}">
+          <i data-lucide="tags"></i><span class="nav-label-text">Categories</span>
+        </a>
+        <a href="{{ url_for('pages.admin_activity') }}" class="nav-item-link {% if active_nav == 'activity' %}active{% endif %}">
+          <i data-lucide="activity"></i><span class="nav-label-text">Activity Audit</span>
+        </a>
+
+      {% elif user.role == 'staff' %}
+        <div class="nav-section-label">Workspace</div>
+        <a href="{{ url_for('pages.staff_dashboard') }}" class="nav-item-link {% if active_nav == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i><span class="nav-label-text">Overview</span>
+        </a>
+        <a href="{{ url_for('pages.staff_tasks') }}" class="nav-item-link {% if active_nav == 'tasks' %}active{% endif %}">
+          <i data-lucide="clipboard-list"></i><span class="nav-label-text">Assigned Tasks</span>
+          <span class="nav-badge" id="nav-task-badge" style="display:none;">0</span>
+        </a>
+        <a href="{{ url_for('pages.staff_history') }}" class="nav-item-link {% if active_nav == 'history' %}active{% endif %}">
+          <i data-lucide="check-check"></i><span class="nav-label-text">Work History</span>
+        </a>
+        <div class="nav-section-label">Account</div>
+        <a href="{{ url_for('pages.staff_profile') }}" class="nav-item-link {% if active_nav == 'profile' %}active{% endif %}">
+          <i data-lucide="badge-check"></i><span class="nav-label-text">Technician Profile</span>
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('auth.login_page', switch='1') }}" class="nav-item-link">
+        <i data-lucide="repeat"></i><span class="nav-label-text">Switch Demo Role</span>
+      </a>
+      <button type="button" class="nav-item-link" data-logout style="border:none;background:transparent;width:100%;text-align:left;cursor:pointer;">
+        <i data-lucide="log-out"></i><span class="nav-label-text">Exit Demo</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+          <i data-lucide="menu" style="width:19px;height:19px;"></i>
+        </button>
+        <button type="button" class="expand-sidebar-btn" id="sidebar-expand-btn" title="Expand sidebar">
+          <i data-lucide="panel-left-open" style="width:17px;height:17px;"></i>
+        </button>
+        <div class="topbar-search">
+          <i data-lucide="search"></i>
+          <input type="text" id="topbar-search-input" placeholder="Search tickets (e.g. CMP-0001, AC, Lab)…">
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="demo-mode-badge" title="Presentation demo simulation — no real authentication">
+          <span class="dot"></span>
+          <span>DEMO MODE</span>
+        </div>
+
+        <div class="dropdown-wrap">
+          <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications">
+            <i data-lucide="bell" style="width:18px;height:18px;"></i>
+            <span class="notif-count-dot"></span>
+          </button>
+          <div class="glass-popover" id="notif-popover">
+            <div class="popover-head">
+              <strong>Recent Activity</strong>
+              <span class="text-muted" style="font-size:0.72rem;">Live feed</span>
+            </div>
+            <div class="popover-list" id="notif-popover-list">
+              <div class="p-3 text-center text-muted" style="font-size:0.8rem;">Loading updates…</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dropdown-wrap">
+          <button type="button" class="user-pill-btn" id="user-menu-btn">
+            <span class="avatar-circle">{{ user.name.split()[0][0] }}{{ user.name.split()[-1][0] if user.name.split()|length > 1 else '' }}</span>
+            <div class="user-pill-info">
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.role|title }} Demo</span>
+            </div>
+            <i data-lucide="chevron-down" style="width:15px;height:15px;color:#64748B;"></i>
+          </button>
+          <div class="glass-popover compact" id="user-popover">
+            <div class="popover-head flex-column align-items-start gap-1">
+              <strong>{{ user.name }}</strong>
+              <span style="font-size:0.73rem;color:#64748B;">{{ user.email }}</span>
+            </div>
+            <div class="popover-list">
+              <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;color:#94A3B8;padding:4px 10px;">Quick Switch Role</div>
+              <button type="button" class="popover-item" data-switch-role="student">
+                <i data-lucide="graduation-cap" style="width:16px;height:16px;color:#5B8CFF;"></i>
+                <span>Student Portal</span>
+              </button>
+              <button type="button" class="popover-item" data-switch-role="admin">
+                <i data-lucide="shield-check" style="width:16px;height:16px;color:#9270FF;"></i>
+                <span>Admin Command</span>
+              </button>
+              <button type="button" class="popover-item" data-switch-role="staff">
+                <i data-lucide="wrench" style="width:16px;height:16px;color:#0D9488;"></i>
+                <span>Maintenance Staff</span>
+              </button>
+              <div class="border-top my-1"></div>
+              <button type="button" class="popover-item danger" data-logout>
+                <i data-lucide="log-out" style="width:16px;height:16px;"></i>
+                <span>Exit Demo Session</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Reusable Complaint Detail & Action Modal -->
+<div id="complaint-detail-modal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="glass-modal">
+    <div class="modal-head">
+      <h3 id="complaint-detail-title">Complaint Details</h3>
+      <button type="button" class="icon-btn" style="width:34px;height:34px;" data-close-modal="complaint-detail-modal">
+        <i data-lucide="x" style="width:17px;height:17px;"></i>
+      </button>
+    </div>
+    <div class="modal-body-pad" id="complaint-detail-body"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+<script src="{{ url_for('static', filename='js/accent3d.js') }}"></script>
+<script src="{{ url_for('static', filename='js/complaint_modal.js') }}"></script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

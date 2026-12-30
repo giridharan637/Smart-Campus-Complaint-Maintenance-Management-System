@@ -1,0 +1,56 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>All Complaints Management</h1>
+    <p>Filter, triage, assign maintenance staff, and monitor every request across campus. <span class="ticket-code ms-1" id="admin-total-label">0 complaints</span></p>
+  </div>
+</div>
+
+<div class="glass-panel">
+  <div class="filter-bar mb-3">
+    <input type="text" class="filter-input" id="filter-search" placeholder="Search ticket code, title, building or room…">
+    <select class="filter-select" id="filter-status">
+      <option value="all">All Statuses</option>
+      {% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" id="filter-priority">
+      <option value="all">All Priorities</option>
+      {% for p in priorities %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+    </select>
+    <select class="filter-select" id="filter-category"><option value="all">All Categories</option></select>
+    <select class="filter-select" id="filter-staff"><option value="all">All Staff</option></select>
+    <select class="filter-select" id="filter-sort">
+      <option value="newest">Newest First</option>
+      <option value="priority">Highest Priority</option>
+      <option value="updated">Recently Updated</option>
+      <option value="oldest">Oldest First</option>
+    </select>
+    <button type="button" class="btn-glass btn-xs" id="filter-reset-btn">Reset</button>
+  </div>
+
+  <div class="table-wrap">
+    <table class="campus-table">
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Complaint &amp; Location</th>
+          <th>Student</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assigned Staff</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="admin-complaints-body">
+        <tr><td colspan="7"><div class="skeleton my-2"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination-bar" id="pagination-bar"></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-copy">
+    <div class="welcome-kicker"><i data-lucide="wrench" style="width:13px;height:13px;"></i> Maintenance Workspace</div>
+    <h1>Welcome, {{ user.name }}</h1>
+    <p>{{ user.specialty }} · Accept new work orders, log field notes, and submit verified resolution reports.</p>
+    <div class="welcome-actions">
+      <a href="{{ url_for('pages.staff_tasks') }}" class="btn-accent">
+        <i data-lucide="clipboard-list" style="width:16px;height:16px;"></i> Open Assigned Tasks
+      </a>
+      <a href="{{ url_for('pages.staff_history') }}" class="btn-glass-light">
+        <i data-lucide="check-check" style="width:16px;height:16px;"></i> Work History
+      </a>
+    </div>
+  </div>
+  <div class="hero-3d-stage" id="hero-3d-stage"><div class="hero-3d-fallback"></div></div>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,#0D9488,#22C55E);--kpi-bg:rgba(20,184,166,0.13);--kpi-fg:#0D9488;">
+    <div class="kpi-top"><span class="kpi-label">Assigned</span><span class="kpi-icon"><i data-lucide="clipboard-list" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-assigned">0</div>
+    <div class="kpi-foot">Queued for work</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#9270FF;--kpi-bg:rgba(146,112,255,0.13);--kpi-fg:#7C3AED;">
+    <div class="kpi-top"><span class="kpi-label">Awaiting Accept</span><span class="kpi-icon"><i data-lucide="bell-ring" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-new">0</div>
+    <div class="kpi-foot">New tasks</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#F59E0B;--kpi-bg:rgba(245,158,11,0.14);--kpi-fg:#B45309;">
+    <div class="kpi-top"><span class="kpi-label">In Progress</span><span class="kpi-icon"><i data-lucide="hammer" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-progress">0</div>
+    <div class="kpi-foot">Active on-site</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#22C55E;--kpi-bg:rgba(34,197,94,0.14);--kpi-fg:#15803D;">
+    <div class="kpi-top"><span class="kpi-label">Completed</span><span class="kpi-icon"><i data-lucide="check-circle-2" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-resolved">0</div>
+    <div class="kpi-foot">Resolved &amp; verified</div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="panel-header mb-2">
+      <div>
+        <h2 class="panel-title"><i data-lucide="flame" style="width:18px;height:18px;color:var(--accent);"></i> Priority Task Queue</h2>
+        <p class="panel-subtitle">Highest-priority jobs assigned to your account</p>
+      </div>
+      <a href="{{ url_for('pages.staff_tasks') }}" class="btn-glass btn-xs">View All Tasks</a>
+    </div>
+    <div class="cards-grid-2" id="staff-priority-cards">
+      <div class="entity-card"><div class="skeleton my-2"></div></div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="glass-panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><i data-lucide="pie-chart" style="width:18px;height:18px;color:var(--accent);"></i> My Workload</h2>
+          <p class="panel-subtitle">Assigned vs. active vs. completed</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chart-staff-status"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

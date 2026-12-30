@@ -1,0 +1,92 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<section class="welcome-banner">
+  <div class="welcome-copy">
+    <div class="welcome-kicker"><i data-lucide="graduation-cap" style="width:13px;height:13px;"></i> Student Workspace</div>
+    <h1>Welcome back, {{ user.name.split()[0] }}</h1>
+    <p>Report campus issues in seconds, attach photo evidence, and track every maintenance update in real time.</p>
+    <div class="welcome-actions">
+      <a href="{{ url_for('pages.student_submit') }}" class="btn-accent">
+        <i data-lucide="plus-circle" style="width:16px;height:16px;"></i> Submit New Complaint
+      </a>
+      <a href="{{ url_for('pages.student_complaints') }}" class="btn-glass-light">
+        <i data-lucide="list-checks" style="width:16px;height:16px;"></i> My Complaints
+      </a>
+    </div>
+  </div>
+  <div class="hero-3d-stage" id="hero-3d-stage"><div class="hero-3d-fallback"></div></div>
+</section>
+
+<section class="kpi-grid">
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,#5B8CFF,#36D6E7);--kpi-bg:rgba(91,140,255,0.12);--kpi-fg:#2563EB;">
+    <div class="kpi-top"><span class="kpi-label">Total Complaints</span><span class="kpi-icon"><i data-lucide="layers" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-total">0</div>
+    <div class="kpi-foot"><i data-lucide="trending-up" style="width:13px;height:13px;"></i> <span id="kpi-rate-text">0% resolved</span></div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,#9270FF,#5B8CFF);--kpi-bg:rgba(146,112,255,0.12);--kpi-fg:#7C3AED;">
+    <div class="kpi-top"><span class="kpi-label">Pending</span><span class="kpi-icon"><i data-lucide="clock" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-pending">0</div>
+    <div class="kpi-foot">Submitted &amp; assigned</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,#F59E0B,#FBBF24);--kpi-bg:rgba(245,158,11,0.13);--kpi-fg:#B45309;">
+    <div class="kpi-top"><span class="kpi-label">In Progress</span><span class="kpi-icon"><i data-lucide="wrench" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-progress">0</div>
+    <div class="kpi-foot">Technician working</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:linear-gradient(90deg,#14B8A6,#22C55E);--kpi-bg:rgba(34,197,94,0.13);--kpi-fg:#15803D;">
+    <div class="kpi-top"><span class="kpi-label">Resolved</span><span class="kpi-icon"><i data-lucide="check-circle-2" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="kpi-resolved">0</div>
+    <div class="kpi-foot">Verified &amp; closed</div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="glass-panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><i data-lucide="file-text" style="width:18px;height:18px;color:var(--accent);"></i> Recent Complaints</h2>
+          <p class="panel-subtitle">Click any ticket to view its live tracking timeline and resolution notes.</p>
+        </div>
+        <a href="{{ url_for('pages.student_complaints') }}" class="btn-glass btn-xs">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table class="campus-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Issue &amp; Location</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Updated</th>
+            </tr>
+          </thead>
+          <tbody id="student-recent-body">
+            <tr><td colspan="5"><div class="skeleton my-2"></div><div class="skeleton my-2"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="glass-panel h-100">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title"><i data-lucide="bell" style="width:18px;height:18px;color:var(--accent);"></i> Live Updates</h2>
+          <p class="panel-subtitle">Recent activity on your tickets</p>
+        </div>
+        <a href="{{ url_for('pages.student_notifications') }}" class="btn-glass btn-xs">All</a>
+      </div>
+      <div id="student-notif-feed">
+        <div class="skeleton my-2"></div>
+        <div class="skeleton my-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,96 @@
+/* ==========================================================
+   Smart Campus Ops — Design System Tokens
+   ========================================================== */
+
+:root {
+  /* Core Palette */
+  --navy-950: #0B1020;
+  --navy-900: #10172D;
+  --navy-800: #17203C;
+  --electric-blue: #5B8CFF;
+  --cyan: #36D6E7;
+  --purple: #9270FF;
+  --teal: #14B8A6;
+  --emerald: #22C55E;
+  --amber: #F59E0B;
+  --rose: #F43F5E;
+  --bg-soft: #F4F6FC;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", -apple-system, sans-serif;
+
+  /* Glass Surfaces */
+  --glass-white: rgba(255, 255, 255, 0.78);
+  --glass-white-strong: rgba(255, 255, 255, 0.90);
+  --glass-white-subtle: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-stroke: rgba(15, 23, 42, 0.08);
+  --glass-dark: rgba(11, 16, 32, 0.88);
+  --glass-dark-border: rgba(255, 255, 255, 0.11);
+
+  /* Text */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 12px 32px -12px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 24px 54px -18px rgba(11, 16, 32, 0.18), 0 4px 16px rgba(15, 23, 42, 0.06);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --sidebar-width: 262px;
+  --sidebar-collapsed: 82px;
+  --topbar-height: 70px;
+  --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Default Role Accent (Student: Blue + Cyan) */
+  --accent: #5B8CFF;
+  --accent-2: #36D6E7;
+  --accent-rgb: 91, 140, 255;
+  --accent-2-rgb: 54, 214, 231;
+  --accent-gradient: linear-gradient(135deg, #5B8CFF 0%, #36D6E7 100%);
+  --accent-soft: rgba(91, 140, 255, 0.12);
+  --accent-glow: 0 10px 28px -8px rgba(91, 140, 255, 0.45);
+  --canvas-ambient:
+    radial-gradient(at 8% 12%, rgba(91, 140, 255, 0.13) 0px, transparent 48%),
+    radial-gradient(at 92% 8%, rgba(54, 214, 231, 0.12) 0px, transparent 45%),
+    radial-gradient(at 78% 92%, rgba(91, 140, 255, 0.08) 0px, transparent 50%);
+}
+
+/* Role Identity: Admin (Purple + Blue) */
+body.theme-admin {
+  --accent: #9270FF;
+  --accent-2: #5B8CFF;
+  --accent-rgb: 146, 112, 255;
+  --accent-2-rgb: 91, 140, 255;
+  --accent-gradient: linear-gradient(135deg, #9270FF 0%, #5B8CFF 100%);
+  --accent-soft: rgba(146, 112, 255, 0.13);
+  --accent-glow: 0 10px 28px -8px rgba(146, 112, 255, 0.45);
+  --canvas-ambient:
+    radial-gradient(at 12% 10%, rgba(146, 112, 255, 0.14) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(91, 140, 255, 0.12) 0px, transparent 45%),
+    radial-gradient(at 50% 95%, rgba(146, 112, 255, 0.07) 0px, transparent 52%);
+}
+
+/* Role Identity: Maintenance Staff (Teal + Green) */
+body.theme-staff {
+  --accent: #0D9488;
+  --accent-2: #22C55E;
+  --accent-rgb: 13, 148, 136;
+  --accent-2-rgb: 34, 197, 94;
+  --accent-gradient: linear-gradient(135deg, #0D9488 0%, #22C55E 100%);
+  --accent-soft: rgba(20, 184, 166, 0.13);
+  --accent-glow: 0 10px 28px -8px rgba(20, 184, 166, 0.42);
+  --canvas-ambient:
+    radial-gradient(at 10% 10%, rgba(20, 184, 166, 0.13) 0px, transparent 48%),
+    radial-gradient(at 90% 12%, rgba(34, 197, 94, 0.11) 0px, transparent 44%),
+    radial-gradient(at 60% 92%, rgba(20, 184, 166, 0.08) 0px, transparent 50%);
+}

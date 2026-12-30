@@ -1,0 +1,19 @@
+services:
+  smart-campus:
+    build: .
+    image: smart-campus
+    container_name: campus-app
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: "${SECRET_KEY:-smart-campus-demo-secret-key-2026}"
+      INSTANCE_DIR: /app/instance
+      UPLOAD_FOLDER: /app/uploads
+    volumes:
+      - campus_instance:/app/instance
+      - campus_uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  campus_instance:
+  campus_uploads:

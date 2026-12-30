@@ -1,0 +1,58 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Work History</h1>
+    <p>Completed maintenance tickets and your personal completion performance.</p>
+  </div>
+</div>
+
+<section class="kpi-grid cols-3">
+  <div class="kpi-card" style="--kpi-color:#14B8A6;--kpi-bg:rgba(20,184,166,0.13);--kpi-fg:#0D9488;">
+    <div class="kpi-top"><span class="kpi-label">Completed Tasks</span><span class="kpi-icon"><i data-lucide="check-check" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="hist-completed">0</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#22C55E;--kpi-bg:rgba(34,197,94,0.13);--kpi-fg:#15803D;">
+    <div class="kpi-top"><span class="kpi-label">Completion Rate</span><span class="kpi-icon"><i data-lucide="award" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="hist-rate">0%</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#5B8CFF;--kpi-bg:rgba(91,140,255,0.12);--kpi-fg:#2563EB;">
+    <div class="kpi-top"><span class="kpi-label">Avg Turnaround</span><span class="kpi-icon"><i data-lucide="timer" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="hist-avg-hrs">0h</div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="glass-panel h-100">
+      <div class="panel-header"><h2 class="panel-title">Resolved Tickets Log</h2></div>
+      <div class="table-wrap">
+        <table class="campus-table">
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Issue &amp; Location</th>
+              <th>Priority</th>
+              <th>Resolution Summary</th>
+              <th>Completed</th>
+            </tr>
+          </thead>
+          <tbody id="staff-history-body">
+            <tr><td colspan="5"><div class="skeleton my-2"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="glass-panel h-100">
+      <div class="panel-header"><h2 class="panel-title">Tasks by Category</h2></div>
+      <div class="chart-box"><canvas id="chart-staff-category"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

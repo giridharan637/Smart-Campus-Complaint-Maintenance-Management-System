@@ -1,0 +1,21 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Notifications</h1>
+    <p>Every assignment, work update, and resolution affecting your submitted complaints.</p>
+  </div>
+</div>
+
+<div class="glass-panel">
+  <div id="notifications-full-list">
+    <div class="skeleton my-2"></div>
+    <div class="skeleton my-2"></div>
+    <div class="skeleton my-2"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

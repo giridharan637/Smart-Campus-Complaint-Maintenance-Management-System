@@ -1,0 +1,29 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Activity Audit Log</h1>
+    <p>Complete timestamped ledger of submissions, assignments, status changes, and administrative actions.</p>
+  </div>
+  <select class="filter-select" id="activity-action-filter" style="min-width:210px;">
+    <option value="all">All Event Types</option>
+    <option value="Complaint Submitted">Complaint Submitted</option>
+    <option value="Staff Assigned">Staff Assigned</option>
+    <option value="Staff Reassigned">Staff Reassigned</option>
+    <option value="Task Accepted">Task Accepted</option>
+    <option value="Status Updated">Status Updated</option>
+    <option value="Work Note Added">Work Note Added</option>
+    <option value="Internal Note Added">Internal Note Added</option>
+    <option value="Task Resolved">Task Resolved</option>
+  </select>
+</div>
+
+<div class="glass-panel">
+  <div id="activity-audit-list"><div class="skeleton my-2"></div><div class="skeleton my-2"></div></div>
+  <div class="pagination-bar" id="pagination-bar"></div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

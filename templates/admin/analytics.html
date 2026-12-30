@@ -1,0 +1,59 @@
+{% extends "dashboard_layout.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h1>Analytics &amp; Resolution SLA</h1>
+    <p>Deep visibility into campus maintenance efficiency, hotspots, and turnaround times.</p>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card" style="--kpi-color:#22C55E;--kpi-bg:rgba(34,197,94,0.12);--kpi-fg:#15803D;">
+    <div class="kpi-top"><span class="kpi-label">Resolution Rate</span><span class="kpi-icon"><i data-lucide="percent" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="ana-rate">0%</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#9270FF;--kpi-bg:rgba(146,112,255,0.13);--kpi-fg:#7C3AED;">
+    <div class="kpi-top"><span class="kpi-label">Avg Turnaround</span><span class="kpi-icon"><i data-lucide="timer" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="ana-avg-hrs">0h</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#5B8CFF;--kpi-bg:rgba(91,140,255,0.13);--kpi-fg:#2563EB;">
+    <div class="kpi-top"><span class="kpi-label">Active Technicians</span><span class="kpi-icon"><i data-lucide="hard-hat" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="ana-staff">0</div>
+  </div>
+  <div class="kpi-card" style="--kpi-color:#36D6E7;--kpi-bg:rgba(54,214,231,0.14);--kpi-fg:#0E7490;">
+    <div class="kpi-top"><span class="kpi-label">Service Categories</span><span class="kpi-icon"><i data-lucide="tags" style="width:18px;height:18px;"></i></span></div>
+    <div class="kpi-value" id="ana-cats">0</div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="glass-panel">
+      <div class="panel-header"><h2 class="panel-title">Building Hotspots</h2></div>
+      <div class="chart-box tall"><canvas id="chart-buildings"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="glass-panel">
+      <div class="panel-header"><h2 class="panel-title">Avg Resolution Time by Category (hrs)</h2></div>
+      <div class="chart-box tall"><canvas id="chart-sla"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="glass-panel">
+      <div class="panel-header"><h2 class="panel-title">Priority Mix</h2></div>
+      <div class="chart-box"><canvas id="chart-priority"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="glass-panel">
+      <div class="panel-header"><h2 class="panel-title">Staff Capacity &amp; Output</h2></div>
+      <div class="chart-box"><canvas id="chart-workload"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
