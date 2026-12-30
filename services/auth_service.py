@@ -9,8 +9,20 @@ from models import User
 DEMO_ACCOUNTS = {
     "student": "student@campus.demo",
     "admin": "admin@campus.demo",
-    "staff": "staff@campus.demo",
 }
+
+
+def get_active_staff_accounts(db) -> list[User]:
+    """Retrieve all active maintenance staff accounts dynamically from the database."""
+    return (
+        db.execute(
+            select(User)
+            .where(User.role == "staff", User.is_active.is_(True))
+            .order_by(User.id.asc())
+        )
+        .scalars()
+        .all()
+    )
 
 ROLE_HOME = {
     "student": "pages.student_dashboard",

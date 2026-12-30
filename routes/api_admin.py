@@ -161,9 +161,16 @@ def update_staff(staff_id: int):
     if "phone" in data:
         staff.phone = (data.get("phone") or "").strip()
     if "is_active" in data:
-        # Never deactivate primary demo login staff account to avoid breaking presentation demo
-        if staff.email == "staff@campus.demo" and not bool(data["is_active"]):
-            return jsonify({"error": "Primary demo staff account (staff@campus.demo) must remain active."}), 400
+        if not bool(data["is_active"]) and staff.is_active:
+            other_active = db.execute(
+                select(func.count(User.id)).where(
+                    User.role == "staff",
+                    User.is_active.is_(True),
+                    User.id != staff.id,
+                )
+            ).scalar() or 0
+            if other_active == 0:
+                return jsonify({"error": "At least one active maintenance staff account must remain active."}), 400
         staff.is_active = bool(data["is_active"])
 
     log_activity(db, actor=admin, action="Staff Updated", details=f"Updated technician profile: {staff.name}.")
@@ -180,8 +187,16 @@ def delete_staff(staff_id: int):
     staff = db.execute(select(User).where(User.id == staff_id, User.role == "staff")).scalar_one_or_none()
     if not staff:
         return jsonify({"error": "Staff member not found."}), 404
-    if staff.email == "staff@campus.demo":
-        return jsonify({"error": "Primary demo staff account (staff@campus.demo) cannot be deleted."}), 400
+    if staff.is_active:
+        other_active = db.execute(
+            select(func.count(User.id)).where(
+                User.role == "staff",
+                User.is_active.is_(True),
+                User.id != staff.id,
+            )
+        ).scalar() or 0
+        if other_active == 0:
+            return jsonify({"error": "Cannot remove the last active maintenance staff account."}), 400
 
     active_cnt = db.execute(
         select(func.count(Assignment.id))

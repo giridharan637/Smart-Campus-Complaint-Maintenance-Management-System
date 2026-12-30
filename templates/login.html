@@ -117,17 +117,29 @@
         </div>
         <div>
           <h2>Maintenance Staff</h2>
-          <div class="role-email">staff@campus.demo</div>
-          <p class="role-desc mt-2">
-            {{ demo_users.staff.name if demo_users.staff else 'Vikram Singh' }} · Accept assigned work orders, add field notes, and publish resolution reports.
+          <div class="role-email" id="staff-selected-email">{{ staff_accounts[0].email if staff_accounts else 'No active staff' }}</div>
+          <p class="role-desc mt-2" id="staff-selected-desc">
+            {% if staff_accounts %}{{ staff_accounts[0].name }} · {% if staff_accounts[0].specialty %}{{ staff_accounts[0].specialty }} · {% endif %}{% endif %}Accept assigned work orders, add field notes, and publish resolution reports.
           </p>
         </div>
+        {% if staff_accounts %}
+        <div class="staff-select-wrap">
+          <label for="staff-login-select" class="staff-select-label">Staff Account ({{ staff_accounts|length }} active)</label>
+          <select id="staff-login-select" class="staff-login-select" aria-label="Select maintenance staff account">
+            {% for s in staff_accounts %}
+            <option value="{{ s.id }}" data-email="{{ s.email }}" data-name="{{ s.name }}" data-specialty="{{ s.specialty }}">
+              {{ s.name }}{% if s.specialty %} — {{ s.specialty }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
         <ul class="role-perks">
           <li><i data-lucide="check-circle-2"></i><span>Priority-ordered assigned task queue</span></li>
           <li><i data-lucide="check-circle-2"></i><span>Accept, start &amp; resolve workflows</span></li>
           <li><i data-lucide="check-circle-2"></i><span>Personal work history &amp; metrics</span></li>
         </ul>
-        <button type="button" class="btn-enter-demo" data-enter-role="staff">
+        <button type="button" class="btn-enter-demo" data-enter-role="staff" {% if not staff_accounts %}disabled{% endif %}>
           <span>Enter Demo</span>
           <i data-lucide="arrow-right" style="width:17px;height:17px;"></i>
         </button>
@@ -151,9 +163,32 @@
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const cards = document.querySelectorAll("[data-role-card]");
+    const staffSelect = document.getElementById("staff-login-select");
+    const staffEmailEl = document.getElementById("staff-selected-email");
+    const staffDescEl = document.getElementById("staff-selected-desc");
+
+    if (staffSelect) {
+      const updateStaffPreview = () => {
+        const opt = staffSelect.options[staffSelect.selectedIndex];
+        if (!opt) return;
+        if (staffEmailEl) staffEmailEl.textContent = opt.dataset.email || "";
+        if (staffDescEl) {
+          const spec = opt.dataset.specialty ? `${opt.dataset.specialty} · ` : "";
+          staffDescEl.textContent = `${opt.dataset.name} · ${spec}Accept assigned work orders, add field notes, and publish resolution reports.`;
+        }
+      };
+      staffSelect.addEventListener("change", updateStaffPreview);
+      staffSelect.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cards.forEach((c) => c.classList.remove("selected"));
+        const staffCard = document.querySelector('[data-role-card="staff"]');
+        if (staffCard) staffCard.classList.add("selected");
+      });
+    }
+
     cards.forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest("[data-enter-role]")) return;
+        if (e.target.closest("[data-enter-role]") || e.target.closest("#staff-login-select")) return;
         cards.forEach((c) => c.classList.remove("selected"));
         card.classList.add("selected");
       });
@@ -163,12 +198,18 @@
       btn.addEventListener("click", async () => {
         const role = btn.getAttribute("data-enter-role");
         const original = btn.innerHTML;
+        const payload = { role };
+        if (role === "staff" && staffSelect && staffSelect.value) {
+          payload.user_id = Number(staffSelect.value);
+          const opt = staffSelect.options[staffSelect.selectedIndex];
+          if (opt && opt.dataset.email) payload.email = opt.dataset.email;
+        }
         btn.disabled = true;
         btn.innerHTML = `<span>Entering ${role} workspace…</span>`;
         try {
           const data = await Campus.api("/api/auth/demo-login", {
             method: "POST",
-            body: { role },
+            body: payload,
           });
           Campus.toast(data.message, "success");
           window.location.href = data.redirect_url;

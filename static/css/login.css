@@ -378,6 +378,43 @@
   margin: 0;
 }
 
+.staff-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.staff-select-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.staff-login-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(11, 16, 32, 0.65);
+  color: #F8FAFC;
+  font-family: var(--font-sans);
+  font-size: 0.83rem;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 180ms ease;
+}
+
+.staff-login-select:focus {
+  border-color: var(--card-accent);
+}
+
+.staff-login-select option {
+  background: #0F172A;
+  color: #F8FAFC;
+}
+
 .role-perks {
   list-style: none;
   padding: 0;
