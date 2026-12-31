@@ -185,3 +185,4 @@ docker compose down
 3. **Admin (`admin@campus.demo`)**: Open **Command Center** to showcase live Chart.js analytics → open the newly submitted complaint in **All Complaints** → add an internal note and assign **Vikram Singh** (`staff@campus.demo`).
 4. **Maintenance Staff (`staff@campus.demo`)**: Show that only Vikram's assigned tickets are visible → **Accept Task** → **Mark In Progress** → add a field work note → enter a resolution description and **Mark Resolved**.
 5. **Student (`student@campus.demo`)**: Switch back → refresh dashboard to confirm updated KPIs → open the complaint modal to show the complete tracking timeline and resolution notes (confirming the admin-only internal note remains hidden).
+This is end of read me
